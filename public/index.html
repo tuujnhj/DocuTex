@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AppLaTeX — Local LaTeX Editor</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232a9d5c'/%3E%3Ctext x='32' y='45' font-size='38' font-family='Georgia,serif' font-weight='bold' text-anchor='middle' fill='white'%3EA%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">A</span>
+      <div class="brand-text">
+        <strong>AppLaTeX</strong>
+        <small>pdflatex, locally</small>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <label class="field">
+        <span>Engine</span>
+        <select id="engine" title="LaTeX engine">
+          <option value="pdflatex">pdfLaTeX</option>
+          <option value="xelatex">XeLaTeX</option>
+          <option value="lualatex">LuaLaTeX</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span>Templates</span>
+        <select id="templates" title="Load a template">
+          <option value="">Choose…</option>
+        </select>
+      </label>
+
+      <button id="compileBtn" class="btn primary" title="Compile (Ctrl+Enter)">
+        <span class="spinner" aria-hidden="true"></span>
+        <span class="label">Compile</span>
+      </button>
+
+      <button id="downloadBtn" class="btn" disabled title="Download the compiled PDF">Download PDF</button>
+    </div>
+  </header>
+
+  <main id="workspace">
+    <section class="pane editor-pane" id="editorPane">
+      <div class="pane-head">
+        <span class="file-tab">main.tex</span>
+        <div class="editor-tools">
+          <span class="cursor-info" id="cursorInfo">Ln 1, Col 1</span>
+          <button id="uploadBtn" class="btn small ghost" title="Upload an image or PDF (PNG, JPG, PDF). You can also drag &amp; drop or paste into the editor.">+ Upload image</button>
+          <input type="file" id="fileInput" accept=".png,.jpg,.jpeg,.pdf,image/png,image/jpeg,application/pdf" multiple hidden>
+        </div>
+      </div>
+      <div class="files-bar" id="filesBar" hidden></div>
+      <div class="editor-wrap">
+        <div class="editor-host" id="editorHost"></div>
+      </div>
+    </section>
+
+    <div class="divider" id="divider" title="Drag to resize" role="separator" aria-orientation="vertical"></div>
+
+    <section class="pane preview-pane">
+      <div class="pane-head">
+        <span class="file-tab">PDF Preview</span>
+        <div class="pane-tools">
+          <button id="logToggle" class="btn small ghost" title="Show/hide the compilation log">Log</button>
+        </div>
+      </div>
+
+      <div class="preview-body">
+        <div class="viewer">
+          <iframe id="pdfFrame" title="PDF preview" hidden></iframe>
+          <div class="placeholder" id="placeholder">
+            <svg viewBox="0 0 24 24" width="46" height="46" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="8" y1="13" x2="16" y2="13"/>
+              <line x1="8" y1="17" x2="13" y2="17"/>
+            </svg>
+            <p>Your PDF will appear here</p>
+            <span>Press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> or click <b>Compile</b></span>
+          </div>
+        </div>
+
+        <div class="log-panel hidden" id="logPanel">
+          <div class="log-head">
+            <div class="tabs" role="tablist">
+              <button class="tab active" data-tab="problems" role="tab">Problems</button>
+              <button class="tab" data-tab="log" role="tab">Raw log</button>
+            </div>
+            <button class="icon-btn" id="logClose" title="Hide log" aria-label="Hide log">&times;</button>
+          </div>
+          <div class="log-body problems" id="problemsList"></div>
+          <pre class="log-body raw hidden" id="rawLog"></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="statusbar">
+    <div class="status">
+      <span class="dot" id="statusDot"></span>
+      <span id="statusText">Ready</span>
+    </div>
+    <div class="hints">
+      <span><kbd>Ctrl</kbd>+<kbd>Enter</kbd> compile</span>
+      <span class="sep">·</span>
+      <span>Saved in your browser</span>
+    </div>
+  </footer>
+
+  <script src="vendor/latex-editor.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
