@@ -219,7 +219,12 @@ function runEngine(engine, cwd) {
         }),
       });
     } catch (err) {
-      resolve({ code: -1, output: String(err && err.message ? err.message : err), timedOut: false });
+      resolve({
+        code: -1,
+        output: String(err && err.message ? err.message : err),
+        timedOut: false,
+        missingEngine: err && err.code === "ENOENT",
+      });
       return;
     }
 
@@ -246,7 +251,12 @@ function runEngine(engine, cwd) {
       if (finished) return;
       finished = true;
       clearTimeout(timer);
-      resolve({ code: -1, output: output + '\n' + String(err.message || err), timedOut: false });
+      resolve({
+        code: -1,
+        output: output + '\n' + String(err.message || err),
+        timedOut: false,
+        missingEngine: err && err.code === 'ENOENT',
+      });
     });
 
     child.on('close', (code) => {
@@ -271,12 +281,14 @@ async function compileLatex(source, engine) {
     let ok = false;
     let runs = 0;
     let timedOut = false;
+    let missingEngine = false;
 
     for (let attempt = 0; attempt < 3; attempt++) {
       const result = await runEngine(engine, dir);
       runs += 1;
       output = result.output;
       timedOut = result.timedOut;
+      missingEngine = !!result.missingEngine;
       const pdfPath = path.join(dir, 'main.pdf');
       const pdfExists = fs.existsSync(pdfPath);
       ok = result.code === 0 && pdfExists;
@@ -293,8 +305,13 @@ async function compileLatex(source, engine) {
       ok = false;
     }
 
-    const problems = parseProblems(output);
-    if (!ok && problems.length === 0) {
+    const problems = missingEngine ? [] : parseProblems(output);
+    if (missingEngine) {
+      problems.push({
+        line: null,
+        message: engine + ' was not found on this computer. Install a LaTeX distribution such as MiKTeX (https://miktex.org/download) or TeX Live, then restart AppLaTeX. The app cannot install ' + engine + ' for you.',
+      });
+    } else if (!ok && problems.length === 0) {
       const missing = (output.match(/File `([^']+)' not found|Package ([^\s]+) Error|LaTeX Error: ([^\n]+)/) || [])[0];
       const tail = output.split(/\r?\n/).filter((l) => l.trim()).slice(-8).join('\n');
       problems.push({

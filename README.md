@@ -6,6 +6,8 @@ A simple local Overleaf-like LaTeX editor: write LaTeX on the left, compile with
 
 Requirements: **Node.js** and a **LaTeX distribution** with `pdflatex` in your PATH (MiKTeX or TeX Live). You do **not** need `npm install` to run the app — the editor bundle is already built and included in `public/vendor/latex-editor.js`.
 
+> **Don't have LaTeX installed yet?** See **[INSTALL.md](INSTALL.md)** — it explains what you must install yourself (Node.js + MiKTeX or TeX Live; the app never installs the engine for you) and what MiKTeX installs automatically on the first compile (missing LaTeX packages).
+
 ```powershell
 node server.js
 ```
